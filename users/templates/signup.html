@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign Up — Digital Assets</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --gold: #c9a84c;
+            --gold-light: #e8cc80;
+            --gold-dark: #8a6d28;
+            --ink: #0b0d10;
+            --ink-2: #12151a;
+            --surface: #181b22;
+            --surface-2: #1f2330;
+            --border: rgba(201, 168, 76, 0.18);
+            --text-muted: #7a8396;
+            --text-body: #c5cad8;
+            --white: #ffffff;
+        }
+
+        html,
+        body {
+            height: 100%;
+            background-color: var(--ink);
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text-body);
+            overflow: hidden;
+        }
+
+        /* ── grid background ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(201, 168, 76, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(201, 168, 76, 0.04) 1px, transparent 1px);
+            background-size: 48px 48px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── radial glow ── */
+        body::after {
+            content: '';
+            position: fixed;
+            top: -20%;
+            right: -10%;
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(201, 168, 76, 0.09) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 480px;
+        }
+
+        /* ── LEFT PANEL ── */
+        .left {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 60px 72px;
+            border-right: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 80px;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            border: 1.5px solid var(--gold);
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+        }
+
+        .brand-icon svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .brand-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--white);
+        }
+
+        .hero-label {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 20px;
+        }
+
+        .hero-title {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(36px, 4vw, 56px);
+            font-weight: 800;
+            line-height: 1.05;
+            color: var(--white);
+            margin-bottom: 24px;
+        }
+
+        .hero-title span {
+            color: var(--gold);
+        }
+
+        .hero-sub {
+            font-size: 15px;
+            font-weight: 300;
+            line-height: 1.8;
+            color: var(--text-muted);
+            max-width: 380px;
+            margin-bottom: 56px;
+        }
+
+        .features {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .feature-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--gold);
+            flex-shrink: 0;
+        }
+
+        /* ── RIGHT PANEL ── */
+        .right {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 60px 48px;
+            background: var(--surface);
+        }
+
+        .form-header {
+            margin-bottom: 40px;
+        }
+
+        .form-eyebrow {
+            font-size: 11px;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .form-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--white);
+            line-height: 1.2;
+        }
+
+        .form-title span {
+            font-weight: 300;
+            color: var(--text-muted);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            display: block;
+            margin-top: 6px;
+            letter-spacing: 0;
+        }
+
+        /* ── FIELDS ── */
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-wrap svg {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 15px;
+            height: 15px;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            height: 48px;
+            padding: 0 16px 0 42px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            color: var(--white);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="email"]::placeholder,
+        input[type="password"]::placeholder {
+            color: #3e4455;
+        }
+
+        input[type="email"]:focus,
+        input[type="password"]:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.10);
+        }
+
+        /* ── password hint ── */
+        .hint {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 6px;
+            padding-left: 2px;
+        }
+
+        /* ── divider ── */
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 28px 0;
+        }
+
+        /* ── submit btn ── */
+        .btn-signup {
+            width: 100%;
+            height: 50px;
+            background: var(--gold);
+            border: none;
+            border-radius: 10px;
+            font-family: 'Syne', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--ink);
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-signup:hover {
+            background: var(--gold-light);
+        }
+
+        .btn-signup:active {
+            transform: scale(0.99);
+        }
+
+        .btn-signup svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* ── login link ── */
+        .login-row {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .login-row a {
+            color: var(--gold);
+            text-decoration: none;
+            font-weight: 500;
+            margin-left: 4px;
+            transition: color 0.2s;
+        }
+
+        .login-row a:hover {
+            color: var(--gold-light);
+            text-decoration: underline;
+        }
+
+        /* ── terms ── */
+        .terms {
+            margin-top: 20px;
+            font-size: 11px;
+            color: #3e4455;
+            text-align: center;
+            line-height: 1.7;
+        }
+
+        /* ── corner badge ── */
+        .corner-badge {
+            position: fixed;
+            bottom: 32px;
+            left: 40px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .badge-dot {
+            width: 8px;
+            height: 8px;
+            background: #3dd68c;
+            border-radius: 50%;
+        }
+
+        .badge-text {
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 0.06em;
+        }
+
+        /* ── responsive ── */
+        @media (max-width: 860px) {
+
+            html,
+            body {
+                overflow: auto;
+            }
+
+            .page {
+                grid-template-columns: 1fr;
+            }
+
+            .left {
+                display: none;
+            }
+
+            .right {
+                min-height: 100vh;
+                padding: 48px 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page">
+
+        <!-- LEFT -->
+        <div class="left">
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="9,1 17,5.5 17,12.5 9,17 1,12.5 1,5.5" stroke="#c9a84c" stroke-width="1.4"
+                            fill="none" />
+                        <polygon points="9,4 14,6.8 14,11.2 9,14 4,11.2 4,6.8" fill="#c9a84c" opacity="0.3" />
+                        <circle cx="9" cy="9" r="2" fill="#c9a84c" />
+                    </svg>
+                </div>
+                <span class="brand-name">Digital Assets</span>
+            </div>
+
+            <p class="hero-label">Your Portfolio, Secured</p>
+            <h1 class="hero-title">
+                Manage Every<br />
+                <span>Digital Asset</span><br />
+                in One Place
+            </h1>
+            <p class="hero-sub">
+                Track, organize, and grow your digital portfolio with enterprise-grade security and real-time insights
+                at your fingertips.
+            </p>
+
+            <div class="features">
+                <div class="feature"><span class="feature-dot"></span> End-to-end encrypted vault</div>
+                <div class="feature"><span class="feature-dot"></span> Real-time portfolio analytics</div>
+                <div class="feature"><span class="feature-dot"></span> Multi-asset class support</div>
+                <div class="feature"><span class="feature-dot"></span> Instant transfer & conversion</div>
+            </div>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="right">
+            <div class="form-header">
+                <p class="form-eyebrow">Get Started</p>
+                <h2 class="form-title">
+                    Create your account
+                    <span>Free forever. No credit card required.</span>
+                </h2>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                <!-- Email -->
+                <div class="field">
+                    <label for="email">Email Address</label>
+                    <div class="input-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="4" width="20" height="16" rx="3" />
+                            <path d="M2 8l10 6 10-6" />
+                        </svg>
+                        <input type="email" id="email" name="email" placeholder="you@example.com" required />
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="field">
+                    <label for="password">Password</label>
+                    <div class="input-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                        <input type="password" id="password" name="password" placeholder="Min. 8 characters" required
+                            minlength="8" />
+                    </div>
+                    <p class="hint">Use letters, numbers &amp; symbols for a stronger password.</p>
+                </div>
+
+                <div class="divider"></div>
+
+                <!-- Submit -->
+                <button type="submit" class="btn-signup">
+                    Create Account
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                </button>
+            </form>
+
+            <!-- Login Link -->
+            <p class="login-row">
+                Already have an account?
+                <a href="/login/">login here</a>
+            </p>
+
+            <p class="terms">
+                By creating an account you agree to our Terms of Service<br />and Privacy Policy.
+            </p>
+        </div>
+
+    </div>
+
+    <!-- Status badge -->
+    <div class="corner-badge">
+        <span class="badge-dot"></span>
+        <span class="badge-text">All systems operational</span>
+    </div>
+
+</body>
+
+</html>

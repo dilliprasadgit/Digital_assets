@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Documents — Digital Assets</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #e8cc80;
+      --gold-dark: #8a6d28;
+      --ink: #0b0d10;
+      --ink-2: #12151a;
+      --surface: #181b22;
+      --surface-2: #1f2330;
+      --surface-3: #252a38;
+      --border: rgba(201,168,76,0.18);
+      --border-dim: rgba(201,168,76,0.08);
+      --text-muted: #7a8396;
+      --text-body: #c5cad8;
+      --white: #ffffff;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text-body);
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: -20%;
+      right: -10%;
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, rgba(201,168,76,0.07) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── LAYOUT ── */
+    .shell {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-rows: 64px 1fr;
+      grid-template-columns: 240px 1fr;
+      height: 100vh;
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11,13,16,0.85);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border: 1.5px solid var(--gold);
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-icon svg { width: 16px; height: 16px; }
+
+    .brand-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 20px; }
+
+    .topbar-greeting { font-size: 13px; color: var(--text-muted); }
+    .topbar-greeting span { color: var(--gold); font-weight: 500; }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface-3);
+      border: 1.5px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-family: 'Syne', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 32px 20px;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .sidebar-section-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0 12px;
+      margin: 16px 0 8px;
+    }
+
+    .sidebar-section-label:first-child { margin-top: 0; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+
+    .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .nav-item:hover { background: var(--surface-2); color: var(--text-body); }
+
+    .nav-item.active {
+      background: rgba(201,168,76,0.10);
+      border-color: rgba(201,168,76,0.20);
+      color: var(--gold);
+    }
+
+    .nav-item.active svg { stroke: var(--gold); }
+
+    .sidebar-spacer { flex: 1; }
+
+    /* ── LOGOUT ── */
+    .btn-logout {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: transparent;
+      border: 1px solid rgba(201,168,76,0.20);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      text-align: left;
+    }
+
+    .btn-logout svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    .btn-logout:hover {
+      background: rgba(201,168,76,0.08);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* ── MAIN ── */
+    .main { overflow-y: auto; padding: 40px 48px; }
+
+    /* ── PAGE HEADER ── */
+    .page-header { margin-bottom: 36px; }
+
+    .page-eyebrow {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.20em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .page-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--white);
+    }
+
+    .page-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ── SECTION LABEL ── */
+    .section-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    /* ── FORM PANEL ── */
+    .form-panel {
+      background: var(--surface);
+      border: 1px solid var(--border-dim);
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .form-panel::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), transparent 60%);
+    }
+
+    .form-panel-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 24px 32px;
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    .form-panel-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(201,168,76,0.10);
+      border: 1px solid rgba(201,168,76,0.22);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .form-panel-icon svg {
+      width: 19px;
+      height: 19px;
+      stroke: var(--gold);
+    }
+
+    .form-panel-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .form-panel-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .form-body { padding: 32px; }
+
+    /* ── FORM ROWS ── */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .form-row.single {
+      grid-template-columns: 1fr;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .input-wrap { position: relative; }
+
+    .input-wrap svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      stroke: var(--text-muted);
+      pointer-events: none;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px 0 40px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13.5px;
+      color: var(--white);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      appearance: none;
+    }
+
+    textarea {
+      height: 90px;
+      padding: 12px 14px 12px 40px;
+      resize: none;
+      line-height: 1.6;
+    }
+
+    input::placeholder,
+    textarea::placeholder { color: #3a4055; }
+
+    input:focus, textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201,168,76,0.10);
+    }
+
+    /* ── FILE UPLOAD ── */
+    .upload-zone {
+      position: relative;
+      width: 100%;
+      border: 1.5px dashed rgba(201,168,76,0.30);
+      border-radius: 12px;
+      background: var(--surface-2);
+      padding: 36px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .upload-zone:hover {
+      border-color: var(--gold);
+      background: rgba(201,168,76,0.04);
+    }
+
+    /* hide the real input but keep it clickable */
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      padding: 0;
+      border: none;
+      background: none;
+      appearance: none;
+    }
+
+    .upload-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(201,168,76,0.10);
+      border: 1px solid rgba(201,168,76,0.22);
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+
+    .upload-icon svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--gold);
+    }
+
+    .upload-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--white);
+      pointer-events: none;
+    }
+
+    .upload-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .upload-types {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      pointer-events: none;
+    }
+
+    .upload-type-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+      background: rgba(201,168,76,0.10);
+      border: 1px solid rgba(201,168,76,0.18);
+      color: var(--gold);
+    }
+
+    .upload-type-pill svg {
+      width: 11px;
+      height: 11px;
+      stroke: var(--gold);
+    }
+
+    /* ── FORM FOOTER ── */
+    .form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 32px;
+      border-top: 1px solid var(--border-dim);
+      background: rgba(11,13,16,0.3);
+    }
+
+    .form-footer-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lock-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #3dd68c;
+      flex-shrink: 0;
+    }
+
+    .form-actions { display: flex; gap: 12px; }
+
+    .btn-reset {
+      height: 42px;
+      padding: 0 22px;
+      border-radius: 9px;
+      background: transparent;
+      border: 1px solid var(--border);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .btn-reset:hover {
+      border-color: rgba(201,168,76,0.30);
+      color: var(--text-body);
+    }
+
+    .btn-save {
+      height: 42px;
+      padding: 0 28px;
+      border-radius: 9px;
+      background: var(--gold);
+      border: none;
+      font-family: 'Syne', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s;
+    }
+
+    .btn-save svg { width: 13px; height: 13px; stroke: var(--ink); }
+    .btn-save:hover { background: var(--gold-light); }
+
+    /* ── SCROLLBAR ── */
+    .main::-webkit-scrollbar { width: 4px; }
+    .main::-webkit-scrollbar-track { background: transparent; }
+    .main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="9,1 17,5.5 17,12.5 9,17 1,12.5 1,5.5" stroke="#c9a84c" stroke-width="1.4" fill="none"/>
+          <polygon points="9,4 14,6.8 14,11.2 9,14 4,11.2 4,6.8" fill="#c9a84c" opacity="0.3"/>
+          <circle cx="9" cy="9" r="2" fill="#c9a84c"/>
+        </svg>
+      </div>
+      <span class="brand-name">Digital Assets</span>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-greeting">Hello , <span>{{request.user.username}}</span></span>
+      <div class="avatar">{{request.user.username|slice:":2"}}</div>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <span class="sidebar-section-label">Menu</span>
+
+    <a href="/dashboard/" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+      Dashboard
+    </a>
+
+    <a href="/bankdetails/view/" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>
+      </svg>
+      Bank Details
+    </a>
+
+    <a href="/document/view/" class="nav-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+      </svg>
+      Documents
+    </a>
+
+    <a href="/securecredentials/view/" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+      Secure Credentials
+    </a>
+
+    <a href="/creditholders/view/" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="1" y="4" width="22" height="16" rx="2"/><circle cx="12" cy="12" r="3"/>
+        <path d="M1 10h4M19 10h4"/>
+      </svg>
+      Credit Holder
+    </a>
+     <a href="/nominee/add/" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <rect x="2" y="5" width="20" height="14" rx="2" />
+                    <path d="M2 10h20" />
+                </svg>
+                Add Nominee
+            </a>
+      <a href="/claim/view/" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <rect x="2" y="5" width="20" height="14" rx="2" />
+                    <path d="M2 10h20" />
+                </svg>
+                Claim
+            </a>
+
+    <span class="sidebar-section-label">Account</span>
+
+    <a href="#" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      </svg>
+      Profile
+    </a>
+
+    <a href="#" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+      Settings
+    </a>
+
+    <div class="sidebar-spacer"></div>
+
+    <button class="btn-logout" onclick="window.location.href='signup.html'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+        <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+      </svg>
+      Logout
+    </button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <div class="page-header">
+      <p class="page-eyebrow">Documents</p>
+      <h1 class="page-title">Add Document</h1>
+      <p class="page-sub">Securely store your documents and files in your vault.</p>
+    </div>
+
+    <p class="section-label">Document Details</p>
+
+    <div class="form-panel">
+
+      <div class="form-panel-header">
+        <div class="form-panel-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+        </div>
+        <div>
+          <p class="form-panel-title">Add Document</p>
+          <p class="form-panel-sub">All files are encrypted and stored securely in your vault.</p>
+        </div>
+      </div>
+
+      <form method="POST" enctype="multipart/form-data">
+
+        {% csrf_token %}
+        <div class="form-body">
+
+          <!-- Row 1: Name — full width -->
+          <div class="form-row single">
+            <div class="field">
+              <label for="doc-name">Document Name</label>
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                </svg>
+                <input type="text" id="doc-name" name="name" placeholder="e.g. Aadhaar Card, PAN Card, Passport"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 2: Description — full width -->
+          <div class="form-row single">
+            <div class="field">
+              <label for="description">Description</label>
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="top:16px; transform:none;">
+                  <line x1="8" y1="6" x2="21" y2="6"/>
+                  <line x1="8" y1="12" x2="21" y2="12"/>
+                  <line x1="8" y1="18" x2="21" y2="18"/>
+                  <line x1="3" y1="6" x2="3.01" y2="6"/>
+                  <line x1="3" y1="12" x2="3.01" y2="12"/>
+                  <line x1="3" y1="18" x2="3.01" y2="18"/>
+                </svg>
+                <textarea id="description" name="description" placeholder="e.g. Government issued identity proof, valid until 2030..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 3: File Upload — full width -->
+          <div class="form-row single">
+            <div class="field">
+              <label>Upload File</label>
+              <div class="upload-zone">
+                <input type="file" name="document_file" accept="image/png, image/jpeg, image/jpg, image/webp, application/pdf"/>
+                <div class="upload-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="16 16 12 12 8 16"/>
+                    <line x1="12" y1="12" x2="12" y2="21"/>
+                    <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+                  </svg>
+                </div>
+                <p class="upload-title">Click to upload or drag &amp; drop</p>
+                <p class="upload-sub">Supports photo and PDF formats only</p>
+                <div class="upload-types">
+                  <span class="upload-type-pill">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
+                      <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                    JPG / PNG / WEBP
+                  </span>
+                  <span class="upload-type-pill">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                      <polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                    PDF
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Form Footer -->
+        <div class="form-footer">
+          <div class="form-footer-note">
+            <span class="lock-dot"></span>
+            Encrypted with AES-256 &amp; stored securely
+          </div>
+          <div class="form-actions">
+            <button type="reset" class="btn-reset">Clear</button>
+            <button type="submit" class="btn-save">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                <polyline points="17 21 17 13 7 13 7 21"/>
+                <polyline points="7 3 7 8 15 8"/>
+              </svg>
+              Save Entry
+            </button>
+          </div>
+        </div>
+      </form>
+
+    </div>
+  </main>
+
+</div>
+
+</body>
+</html>

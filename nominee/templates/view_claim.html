@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Claim Status — Digital Assets</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #e8cc80;
+      --gold-dark: #8a6d28;
+      --ink: #0b0d10;
+      --ink-2: #12151a;
+      --surface: #181b22;
+      --surface-2: #1f2330;
+      --surface-3: #252a38;
+      --border: rgba(201,168,76,0.18);
+      --border-dim: rgba(201,168,76,0.08);
+      --text-muted: #7a8396;
+      --text-body: #c5cad8;
+      --white: #ffffff;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text-body);
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: -20%;
+      right: -10%;
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, rgba(201,168,76,0.07) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── LAYOUT ── */
+    .shell {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-rows: 64px 1fr;
+      grid-template-columns: 240px 1fr;
+      height: 100vh;
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11,13,16,0.85);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border: 1.5px solid var(--gold);
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-icon svg { width: 16px; height: 16px; }
+
+    .brand-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 20px; }
+
+    .topbar-greeting { font-size: 13px; color: var(--text-muted); }
+    .topbar-greeting span { color: var(--gold); font-weight: 500; }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface-3);
+      border: 1.5px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-family: 'Syne', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 32px 20px;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .sidebar-section-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0 12px;
+      margin: 16px 0 8px;
+    }
+
+    .sidebar-section-label:first-child { margin-top: 0; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+
+    .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .nav-item:hover { background: var(--surface-2); color: var(--text-body); }
+
+    .nav-item.active {
+      background: rgba(201,168,76,0.10);
+      border-color: rgba(201,168,76,0.20);
+      color: var(--gold);
+    }
+
+    .nav-item.active svg { stroke: var(--gold); }
+
+    .sidebar-spacer { flex: 1; }
+
+    /* ── LOGOUT ── */
+    .btn-logout {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: transparent;
+      border: 1px solid rgba(201,168,76,0.20);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      text-align: left;
+    }
+
+    .btn-logout svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    .btn-logout:hover {
+      background: rgba(201,168,76,0.08);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* ── MAIN ── */
+    .main { overflow-y: auto; padding: 40px 48px; }
+
+    /* ── PAGE HEADER ── */
+    .page-header { margin-bottom: 36px; }
+
+    .page-eyebrow {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.20em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .page-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--white);
+    }
+
+    .page-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ── TOOLBAR ── */
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .btn-add {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 20px;
+      border-radius: 9px;
+      background: var(--gold);
+      border: none;
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.15s;
+      text-decoration: none;
+    }
+
+    .btn-add svg { width: 13px; height: 13px; stroke: var(--ink); }
+    .btn-add:hover { background: var(--gold-light); }
+
+    /* ── TABLE WRAPPER ── */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border-dim);
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .table-wrap::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), transparent 60%);
+    }
+
+    /* ── TABLE ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead tr {
+      background: rgba(201,168,76,0.05);
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    thead th {
+      padding: 14px 18px;
+      text-align: left;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border-dim);
+      transition: background 0.15s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(201,168,76,0.03); }
+
+    tbody td {
+      padding: 16px 18px;
+      vertical-align: middle;
+      color: var(--text-body);
+    }
+
+    /* ── FATHER CELL ── */
+    .cell-father {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .father-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(201,168,76,0.10);
+      border: 1px solid rgba(201,168,76,0.20);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-family: 'Syne', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .father-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--white);
+    }
+
+    /* ── RELATIONSHIP BADGE ── */
+    .rel-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+      background: rgba(201,168,76,0.10);
+      border: 1px solid rgba(201,168,76,0.18);
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    /* ── STATUS BADGES ── */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .status-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* submitted / approved = green */
+    .status-badge.success {
+      background: rgba(61,214,140,0.10);
+      border: 1px solid rgba(61,214,140,0.22);
+      color: #3dd68c;
+    }
+
+    .status-badge.success .dot { background: #3dd68c; }
+
+    /* not submitted = red */
+    .status-badge.danger {
+      background: rgba(220,80,80,0.10);
+      border: 1px solid rgba(220,80,80,0.22);
+      color: #e06060;
+    }
+
+    .status-badge.danger .dot { background: #e06060; }
+
+    /* pending = amber */
+    .status-badge.pending {
+      background: rgba(201,168,76,0.10);
+      border: 1px solid rgba(201,168,76,0.20);
+      color: var(--gold);
+    }
+
+    .status-badge.pending .dot { background: var(--gold); }
+
+    /* ── CERTIFICATE LINK ── */
+    .cert-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gold);
+      background: rgba(201,168,76,0.08);
+      border: 1px solid rgba(201,168,76,0.22);
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .cert-link svg { width: 12px; height: 12px; stroke: var(--gold); }
+
+    .cert-link:hover {
+      background: rgba(201,168,76,0.16);
+      border-color: var(--gold);
+    }
+
+    .no-file {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ── TABLE FOOTER ── */
+    .table-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-dim);
+      background: rgba(11,13,16,0.25);
+    }
+
+    .table-footer-note {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .lock-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #3dd68c;
+      flex-shrink: 0;
+    }
+
+    .table-count { font-size: 11px; color: var(--text-muted); }
+    .table-count span { color: var(--gold); font-weight: 500; }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      padding: 60px 24px;
+      text-align: center;
+    }
+
+    .empty-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: rgba(201,168,76,0.08);
+      border: 1px solid var(--border-dim);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 16px;
+    }
+
+    .empty-icon svg { width: 22px; height: 22px; stroke: var(--text-muted); }
+
+    .empty-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-body);
+      margin-bottom: 6px;
+    }
+
+    .empty-sub { font-size: 12.5px; color: var(--text-muted); }
+
+    /* ── SCROLLBAR ── */
+    .main::-webkit-scrollbar { width: 4px; }
+    .main::-webkit-scrollbar-track { background: transparent; }
+    .main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="9,1 17,5.5 17,12.5 9,17 1,12.5 1,5.5" stroke="#c9a84c" stroke-width="1.4" fill="none"/>
+          <polygon points="9,4 14,6.8 14,11.2 9,14 4,11.2 4,6.8" fill="#c9a84c" opacity="0.3"/>
+          <circle cx="9" cy="9" r="2" fill="#c9a84c"/>
+        </svg>
+      </div>
+      <span class="brand-name">Digital Assets</span>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-greeting">Hello, <span>{{request.user.username}}</span></span>
+      <div class="avatar">{{request.user.username|slice:":2"|upper}}</div>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <span class="sidebar-section-label">Menu</span>
+
+    <a href="/dashboard" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+      Dashboard
+    </a>
+
+    <a href="/bankdetails/view/" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>
+      </svg>
+      Bank Details
+    </a>
+
+    <a href="/document/view/" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+      </svg>
+      Documents
+    </a>
+
+    <a href="/securecredentials/view/" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+      Secure Credentials
+    </a>
+
+    <a href="/creditholders/view/" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="1" y="4" width="22" height="16" rx="2"/><circle cx="12" cy="12" r="3"/>
+        <path d="M1 10h4M19 10h4"/>
+      </svg>
+      Credit Holder
+    </a>
+
+    <a href="/nominee/add/" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      Nominee
+    </a>
+
+    <a href="/claim/view/" class="nav-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <polyline points="12 6 12 12 16 14"/>
+      </svg>
+      Claim Status
+    </a>
+
+    <span class="sidebar-section-label">Account</span>
+
+    <a href="#" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      </svg>
+      Profile
+    </a>
+
+    <a href="#" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+      Settings
+    </a>
+
+    <div class="sidebar-spacer"></div>
+
+    <button class="btn-logout" onclick="window.location.href='/logout/'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+        <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+      </svg>
+      Logout
+    </button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <div class="page-header">
+      <p class="page-eyebrow">Nominee</p>
+      <h1 class="page-title">Claim Status</h1>
+      <p class="page-sub">Track the status of your submitted nominee claims.</p>
+    </div>
+
+    <div class="table-toolbar">
+      <p class="section-label">All Claims</p>
+      <a href="/submit/claim/" class="btn-add">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Submit Claim
+      </a>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Father</th>
+            <th>Relationship</th>
+            <th>Claim Submitted</th>
+            <th>Admin Approved</th>
+            <th>Certificate</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          {% for claim in claims %}
+          <tr>
+
+            <!-- Father -->
+            <td>
+              <div class="cell-father">
+                <div class="father-avatar">{{ claim.father.username|slice:":2" }}</div>
+                <span class="father-name">{{ claim.father.username }}</span>
+              </div>
+            </td>
+
+            <!-- Relationship -->
+            <td>
+              <span class="rel-badge">{{ claim.relationship }}</span>
+            </td>
+
+            <!-- Claim Submitted -->
+            <td>
+              {% if claim.is_claimed %}
+                <span class="status-badge success">
+                  <span class="dot"></span>
+                  Submitted
+                </span>
+              {% else %}
+                <span class="status-badge danger">
+                  <span class="dot"></span>
+                  Not Submitted
+                </span>
+              {% endif %}
+            </td>
+
+            <!-- Admin Approved -->
+            <td>
+              {% if claim.is_approved %}
+                <span class="status-badge success">
+                  <span class="dot"></span>
+                  Approved
+                </span>
+              {% else %}
+                <span class="status-badge pending">
+                  <span class="dot"></span>
+                  Pending
+                </span>
+              {% endif %}
+            </td>
+
+            <!-- Certificate -->
+            <td>
+              {% if claim.death_certificate %}
+                <a href="{{ claim.death_certificate }}" target="_blank" class="cert-link">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="12" y1="18" x2="12" y2="12"/>
+                    <line x1="9" y1="15" x2="15" y2="15"/>
+                  </svg>
+                  View
+                </a>
+              {% else %}
+                <span class="no-file">No file</span>
+              {% endif %}
+            </td>
+
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                <div class="empty-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                  </svg>
+                </div>
+                <p class="empty-title">No claims found</p>
+                <p class="empty-sub">You have not submitted any nominee claims yet.</p>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+
+        </tbody>
+      </table>
+
+      <div class="table-footer">
+        <div class="table-footer-note">
+          <span class="lock-dot"></span>
+          All claim records are encrypted and stored securely
+        </div>
+        <div class="table-count">Showing <span>{{ claims|length }}</span> claim{{ claims|length|pluralize }}</div>
+      </div>
+    </div>
+
+  </main>
+
+</div>
+
+</body>
+</html>

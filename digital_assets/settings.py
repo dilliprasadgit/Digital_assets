@@ -24,9 +24,17 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-8p63nj*rfqc@rmijd5)9p6hndh(*wlfe$5hiaoif#6944+%x*u'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ["digital-assets-g3br.onrender.com"]
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://digital-assets-g3br.onrender.com"
+]
+
+CSRF_COOKIE_SECURE = True
+SESSION_COOKIE_SECURE = True
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # Application definition
@@ -84,11 +92,6 @@ WSGI_APPLICATION = 'digital_assets.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        # 'NAME': 'postgres',
-        # 'USER': 'postgres.xzkgvvctnrkjaqpartxk',
-        # 'PASSWORD':'1uBRIDY06E1XlBkj',
-        # 'HOST':'aws-1-ap-south-1.pooler.supabase.com',
-        # 'PORT':'5432',
         'NAME': config('DB_NAME'),
         'USER': config('DB_USER'),
         'PASSWORD': config('DB_PASSWORD'),
@@ -138,4 +141,4 @@ USE_TZ = True
 STATIC_URL = 'static/'
 
 
-#supa-password :  1uBRIDY06E1XlBkj
+
